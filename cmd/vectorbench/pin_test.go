@@ -158,7 +158,7 @@ func TestRunMessages(t *testing.T) {
 	}
 	// with the load waived, the first tool that cannot start is named
 	_, _, err := execute("run", "--work", filepath.Join(dir, "w"), "--only", "a,b", "--max-load", "1e9",
-		"--ffmpeg", filepath.Join(dir, "no-ffmpeg"))
+		"--load-waiver", "test host has no load average on windows", "--ffmpeg", filepath.Join(dir, "no-ffmpeg"))
 	if err == nil || !strings.Contains(err.Error(), "ffmpeg") {
 		t.Fatalf("%v", err)
 	}
