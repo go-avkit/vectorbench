@@ -1,0 +1,4 @@
+[
+  {"name": "vtracer", "version": "VTracer 0.6.5", "source": "cargo install vtracer --version 0.6.5 --locked (crate vtracer, MIT)"},
+  {"name": "resvg", "version": "0.50.0", "source": "cargo install resvg --version 0.50.0 --locked (crate resvg, MPL-2.0)"}
+]

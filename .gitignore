@@ -26,6 +26,15 @@ profile.cov
 go.work
 go.work.sum
 
+# Clips are fetched by URL and checked against their SHA-256, never committed
+*.y4m
+*.y4m.part
+*.part
+*.mp4
+*.mkv
+*.webm
+*.ivf
+
 # env file
 .env
 
