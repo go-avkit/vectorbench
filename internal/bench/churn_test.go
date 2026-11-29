@@ -89,3 +89,26 @@ func TestSummarise(t *testing.T) {
 		t.Fatal("empty")
 	}
 }
+
+// A box read from an SVG can carry NaN, an infinity or a coordinate beyond int:
+// cells must neither panic (makeslice) nor enumerate a huge range. Found by
+// FuzzParsePaths in CI.
+func TestMatchPathsNonFiniteBoxes(t *testing.T) {
+	nan, inf := math.NaN(), math.Inf(1)
+	boxes := []Path{
+		box(nan, 0, 10, 10, 1, 2, 3),
+		box(0, 0, inf, 10, 1, 2, 3),
+		box(-inf, -inf, inf, inf, 1, 2, 3),
+		box(0, 0, 1e300, 1e300, 1, 2, 3),
+		box(nan, nan, nan, nan, 1, 2, 3),
+		box(10, 10, 0, 0, 1, 2, 3),
+	}
+	for i, a := range boxes {
+		for j, b := range boxes {
+			c := MatchPaths([]Path{a}, []Path{b})
+			if c.Prev != 1 || c.Cur != 1 || c.Matched > 1 {
+				t.Errorf("%d,%d: %+v", i, j, c)
+			}
+		}
+	}
+}

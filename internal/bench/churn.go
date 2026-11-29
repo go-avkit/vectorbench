@@ -133,12 +133,17 @@ func colourDist(a, b Path) float64 {
 // indexed by their four corners and their centre only, which is enough to find
 // any box of IoU >= 0.5 with them.
 func cells(p Path) []cellKey {
-	x0, y0 := int(math.Floor(p.X0/cellSize)), int(math.Floor(p.Y0/cellSize))
-	x1, y1 := int(math.Floor(p.X1/cellSize)), int(math.Floor(p.Y1/cellSize))
-	if x1-x0 >= 32 || y1-y0 >= 32 {
-		cx, cy := int(math.Floor(p.CX()/cellSize)), int(math.Floor(p.CY()/cellSize))
+	fx0, fy0 := math.Floor(p.X0/cellSize), math.Floor(p.Y0/cellSize)
+	fx1, fy1 := math.Floor(p.X1/cellSize), math.Floor(p.Y1/cellSize)
+	// A box from an untrusted SVG can carry NaN, an infinity or a coordinate
+	// beyond int: it is indexed by its corners, from clamped values, and the
+	// span test is written so that NaN takes that branch.
+	if !(fx1-fx0 < 32 && fy1-fy0 < 32) {
+		cx, cy := clampCell(math.Floor(p.CX()/cellSize)), clampCell(math.Floor(p.CY()/cellSize))
+		x0, y0, x1, y1 := clampCell(fx0), clampCell(fy0), clampCell(fx1), clampCell(fy1)
 		return []cellKey{{x0, y0}, {x1, y0}, {x0, y1}, {x1, y1}, {cx, cy}}
 	}
+	x0, y0, x1, y1 := int(fx0), int(fy0), int(fx1), int(fy1)
 	out := make([]cellKey, 0, (x1-x0+1)*(y1-y0+1))
 	for y := y0; y <= y1; y++ {
 		for x := x0; x <= x1; x++ {
@@ -146,6 +151,20 @@ func cells(p Path) []cellKey {
 		}
 	}
 	return out
+}
+
+// clampCell converts a floored coordinate to a cell index; NaN is cell 0 and
+// values beyond +-1<<30 are clamped (also safe on 32-bit int).
+func clampCell(f float64) int {
+	switch {
+	case f != f:
+		return 0
+	case f > 1<<30:
+		return 1 << 30
+	case f < -(1 << 30):
+		return -(1 << 30)
+	}
+	return int(f)
 }
 
 // ChurnSummary is the mean of the consecutive-frame Churn values of a clip.
