@@ -200,3 +200,36 @@ func TestExecuteLoadReadLater(t *testing.T) {
 		}
 	}
 }
+
+func TestQualityFFmpegMeasuresOnly(t *testing.T) {
+	fx := &fakeExec{vtVer: "visioncortex VTracer 0.6.5"}
+	cfg := testConfig(t, fx, 1)
+	cfg.QualityFFmpeg = "qffmpeg"
+	res, err := Execute(context.Background(), cfg)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if res.Tools["ffmpeg_quality"] == "" || res.Tools["ffmpeg"] == "" {
+		t.Fatalf("tools: %+v", res.Tools)
+	}
+	n := 0
+	for _, c := range fx.calls {
+		if strings.Contains(c, "-lavfi") {
+			n++
+			if !strings.HasPrefix(c, "qffmpeg ") {
+				t.Fatalf("quality measured by the wrong binary: %s", c)
+			}
+		} else if strings.HasPrefix(c, "qffmpeg ") && !strings.HasSuffix(c, "-version") {
+			t.Fatalf("the quality binary encoded: %s", c)
+		}
+	}
+	if n == 0 {
+		t.Fatal("no quality call")
+	}
+	bad := &fakeExec{vtVer: "visioncortex VTracer 0.6.5", fail: "qffmpeg -version"}
+	cfg = testConfig(t, bad, 1)
+	cfg.QualityFFmpeg = "qffmpeg"
+	if _, err := Execute(context.Background(), cfg); err == nil || !strings.Contains(err.Error(), "ffmpeg_quality") {
+		t.Fatalf("%v", err)
+	}
+}
