@@ -29,7 +29,9 @@ vectorbench report DIR/results.json           # Markdown tables
 `run` refuses a VTracer or resvg of another version unless
 `--allow-unpinned-tools` is given, and then stamps the difference into the
 results. ffmpeg is not pinned (distributions differ); its full version line and
-the encoder library versions are recorded instead.
+the encoder library versions are recorded instead. When no single ffmpeg has the
+encoders and libvmaf, `--ffmpeg-quality BIN` names a second build that only
+measures PSNR and VMAF; its version is recorded as `ffmpeg_quality`.
 
 ## Clips
 
@@ -75,8 +77,17 @@ so matched-quality sizes are interpolated (log size against quality) and marked.
 ## Results
 
 `results/` holds the published results JSON, each with its tool versions,
-machine and load. Rendered tables and the discussion are on the docs page
-"Vector video vs codecs" of go-avkit/docs.
+machine and load, and its rendered report.
+
+- `results/fractal-core9.json` and `results/fractal-core9.md`: all nine clips,
+  24 frames each, on host `fractal` (Linux amd64) with the process pinned to
+  core 9 (`taskset -c 9`), one-minute load 1.77 at the start and 2.05 at the
+  end (limit 8). Encoders: Ubuntu ffmpeg 6.1.1 (x264, x265, SVT-AV1 1.7.0,
+  libvpx-vp9). PSNR and VMAF: a static ffmpeg 7.0.2 with libvmaf, because no
+  single build there had both (`--ffmpeg-quality`). VTracer 0.6.5 and resvg
+  0.50.0; the sha256 of the three binaries is in the note of the file.
+
+The discussion is on the docs page "Vector video vs codecs" of go-avkit/docs.
 
 ## Licences
 

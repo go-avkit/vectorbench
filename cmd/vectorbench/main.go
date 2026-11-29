@@ -75,7 +75,7 @@ func runCmd() *cobra.Command {
 		work, only, note, waiver, clipsFile string
 		frames, jobs                        int
 		maxLoad                             float64
-		ffmpeg, vtracer, resvg              string
+		ffmpeg, vtracer, resvg, qffmpeg     string
 		unpinned                            bool
 	)
 	cmd := &cobra.Command{
@@ -96,7 +96,7 @@ func runCmd() *cobra.Command {
 			}
 			cfg := bench.Config{
 				Work: work, Frames: frames, Clips: clips, Variant: bench.DefaultVariants(), Jobs: jobs,
-				FFmpeg: ffmpeg, VTracer: vtracer, Resvg: resvg,
+				FFmpeg: ffmpeg, QualityFFmpeg: qffmpeg, VTracer: vtracer, Resvg: resvg,
 				MaxLoad: maxLoad, LoadWaiver: waiver, AllowUnpinned: unpinned, Note: note,
 				Version: version(), Log: cmd.ErrOrStderr(), Load: bench.SystemLoad, Pins: pins,
 				Client: newClient(),
@@ -118,6 +118,7 @@ func runCmd() *cobra.Command {
 	f.StringVar(&only, "only", "", "comma-separated clip names (default all)")
 	f.IntVar(&jobs, "jobs", 1, "parallel VTracer processes (1 keeps timings honest)")
 	f.StringVar(&ffmpeg, "ffmpeg", "ffmpeg", "ffmpeg binary (with libx264, libx265, libsvtav1, libvpx-vp9, libvmaf)")
+	f.StringVar(&qffmpeg, "ffmpeg-quality", "", "ffmpeg binary with libvmaf that measures PSNR and VMAF, when --ffmpeg has none (default: --ffmpeg)")
 	f.StringVar(&vtracer, "vtracer", "vtracer", "vtracer binary")
 	f.StringVar(&resvg, "resvg", "resvg", "resvg binary")
 	f.Float64Var(&maxLoad, "max-load", 8, "refuse to start when the one-minute load is above this")

@@ -28,6 +28,9 @@ type Config struct {
 	Jobs    int // parallel VTracer processes; 1 keeps the timings honest
 
 	FFmpeg, VTracer, Resvg string
+	// QualityFFmpeg measures PSNR and VMAF when no single ffmpeg build has both
+	// the encoders and libvmaf; empty means FFmpeg does both.
+	QualityFFmpeg string
 
 	MaxLoad       float64 // refuse to start above this one-minute load
 	LoadWaiver    string  // why a run above MaxLoad goes ahead anyway
@@ -125,9 +128,13 @@ func contains(l []string, s string) bool {
 
 // recordTools stores the version of every tool and checks the pinned ones.
 func (cfg *Config) recordTools(ctx context.Context, res *Results) error {
-	for _, t := range []struct{ key, bin, flag string }{
+	tools := []struct{ key, bin, flag string }{
 		{"ffmpeg", cfg.FFmpeg, "-version"}, {"vtracer", cfg.VTracer, "--version"}, {"resvg", cfg.Resvg, "--version"},
-	} {
+	}
+	if cfg.QualityFFmpeg != "" {
+		tools = append(tools, struct{ key, bin, flag string }{"ffmpeg_quality", cfg.QualityFFmpeg, "-version"})
+	}
+	for _, t := range tools {
 		r, err := cfg.Exec.Run(ctx, t.bin, t.flag)
 		if err != nil {
 			return fmt.Errorf("%s: %w", t.key, err)
@@ -289,7 +296,11 @@ func (cfg *Config) quality(ctx context.Context, distArgs []string, src string) (
 		// frame k-1 of the y4m source and report a false ~29 dB.
 		"[0:v]format=yuv420p,settb=1/1000,setpts=N,split[a][b];[1:v]format=yuv420p,settb=1/1000,setpts=N,split[c][d];[a][c]psnr;[b][d]libvmaf=n_threads=4",
 		"-f", "null", "-")
-	r, err := cfg.Exec.Run(ctx, cfg.FFmpeg, args...)
+	bin := cfg.FFmpeg
+	if cfg.QualityFFmpeg != "" {
+		bin = cfg.QualityFFmpeg
+	}
+	r, err := cfg.Exec.Run(ctx, bin, args...)
 	if err != nil {
 		return 0, 0, err
 	}
