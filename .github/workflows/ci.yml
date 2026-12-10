@@ -16,7 +16,7 @@ jobs:
       - uses: actions/checkout@v7
       - uses: actions/setup-go@v7
         with:
-          go-version: '1.27.4'
+          go-version: '1.27.5'
       - name: gofmt
         run: |
           unformatted=$(gofmt -l .)
@@ -39,7 +39,7 @@ jobs:
       - uses: actions/checkout@v7
       - uses: actions/setup-go@v7
         with:
-          go-version: '1.27.4'
+          go-version: '1.27.5'
       - run: go vet ./...
       - run: go build ./...
       - run: go test -race -timeout 20m ./...
@@ -52,7 +52,7 @@ jobs:
       - uses: actions/checkout@v7
       - uses: actions/setup-go@v7
         with:
-          go-version: '1.27.4'
+          go-version: '1.27.5'
       - run: go test -timeout 10m -run XXX -fuzz FuzzParseY4MHeader -fuzztime 30s ./internal/bench
       - run: go test -timeout 10m -run XXX -fuzz FuzzParseQuality -fuzztime 30s ./internal/bench
       - run: go test -timeout 10m -run XXX -fuzz FuzzParsePaths -fuzztime 30s ./internal/bench
@@ -66,7 +66,7 @@ jobs:
       - uses: actions/checkout@v7
       - uses: actions/setup-go@v7
         with:
-          go-version: '1.27.4'
+          go-version: '1.27.5'
       - run: GOARCH=386 go vet ./...
       - run: GOARCH=386 go test -timeout 20m ./...
 
@@ -76,6 +76,6 @@ jobs:
       - uses: actions/checkout@v7
       - uses: actions/setup-go@v7
         with:
-          go-version: '1.27.4'
+          go-version: '1.27.5'
       - run: go -C "${{ github.workspace }}/tools/govulncheck" install golang.org/x/vuln/cmd/govulncheck
       - run: govulncheck ./...
